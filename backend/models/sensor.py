@@ -24,6 +24,6 @@ class SensorPrm(Base):
         "sensors.id", ondelete="CASCADE"), nullable=False)
     tag: Mapped[str] = mapped_column(String(5), nullable=False)
     name: Mapped[str] = mapped_column(String(50), nullable=False)
-    unit: Mapped[str | None] = mapped_column(String(10), nullable=False)
+    unit: Mapped[str | None] = mapped_column(String(10), nullable=True)
 
     sensor: Mapped["Sensor"] = relationship(back_populates="sensor_prm")

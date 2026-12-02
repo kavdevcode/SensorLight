@@ -1,6 +1,6 @@
 from sqlalchemy.orm  import Session
 from backend.models.sensor import Sensor, SensorPrm
-from backend.schemas.sensor import SensorBase, SensorCreate, SensorPrmCreate
+from backend.schemas.sensor import SensorBase, SensorCreate, SensorPrmCreate, SensorUpdate
 
 
 def get_sensors(db:Session) -> list[Sensor]:
@@ -14,6 +14,17 @@ def get_sensor(db: Session, sensor_id: int) -> Sensor | None:
 def create_sensor(db:Session, data:SensorCreate)->Sensor:
     sensor = Sensor(**data.model_dump())
     db.add(sensor)
+    db.commit()
+    db.refresh(sensor)
+    return sensor
+
+
+def update_sensor(db: Session, sensor_id: int, data: SensorUpdate) -> Sensor | None:
+    sensor = db.get(Sensor, sensor_id)
+    if sensor is None:
+        return None
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(sensor, field, value)
     db.commit()
     db.refresh(sensor)
     return sensor

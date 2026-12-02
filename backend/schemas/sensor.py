@@ -7,6 +7,10 @@ class SensorBase(BaseModel):
 class SensorCreate(SensorBase):
     pass
 
+
+class SensorUpdate(SensorBase):
+    pass
+
 class Sensor_list(SensorBase):
     model_config = ConfigDict(from_attributes=True)
     id: int

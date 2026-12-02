@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from backend.repository import sensor_repo
-from backend.schemas.sensor import SensorCreate, SensorPrmCreate, SensorPrmCreateId
+from backend.schemas.sensor import SensorCreate, SensorPrmCreate, SensorPrmCreateId, SensorUpdate
 
 def list_sensors(db:Session):
     print("---------------")
@@ -19,7 +19,8 @@ def create_sensor(db:Session, data: SensorCreate):
 
 
 def delete_sensor(db: Session, sensor_id: int):
-    return sensor_repo.delete_sensor(db, sensor_id)
+    if not sensor_repo.delete_sensor(db, sensor_id):
+        raise HTTPException(status_code=404, detail="Sensor not found")
 
 def create_sensor_prm(db:Session, data:SensorPrmCreate):
     sensor = sensor_repo.get_sensor(db, data.sensor_id)
@@ -36,3 +37,10 @@ def create_sensor_prm_id(db: Session, sensor_id:int, data: SensorPrmCreateId):
         unit = data.unit
     )
     return create_sensor_prm(db, p)
+
+
+def update_sensor(db: Session, sensor_id: int, data: SensorUpdate):
+    sensor = sensor_repo.update_sensor(db, sensor_id, data)
+    if sensor is None:
+        raise HTTPException(status_code=404, detail="Sensor not found")
+    return sensor
